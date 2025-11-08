@@ -11,9 +11,14 @@ interface CardProps {
   onDelete: () => void;
   onClick: () => void;
   isDragging?: boolean;
+  onDragStart?: (e: React.DragEvent, cardId: string, columnId: string) => void;
+  columnId?: string;
+  onDragOver?: (e: React.DragEvent, cardId: string, position: "before" | "after") => void;
+  isDragOverBefore?: boolean;
+  isDragOverAfter?: boolean;
 }
 
-export function Card({ card, onDelete, onClick, isDragging }: CardProps) {
+export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnId, onDragOver, isDragOverBefore, isDragOverAfter }: CardProps) {
   const [isGeneratingPrompt, setIsGeneratingPrompt] = useState(false);
   const [generatedPrompt, setGeneratedPrompt] = useState<string | null>(null);
   const [showPromptModal, setShowPromptModal] = useState(false);
@@ -57,16 +62,42 @@ export function Card({ card, onDelete, onClick, isDragging }: CardProps) {
     }
   };
 
+  const handleDragStart = (e: React.DragEvent) => {
+    if (onDragStart && columnId) {
+      onDragStart(e, card.id, columnId);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (onDragOver && columnId) {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const midpoint = rect.top + rect.height / 2;
+      const position = e.clientY < midpoint ? "before" : "after";
+      onDragOver(e, card.id, position);
+    }
+  };
+
   return (
     <>
+      {isDragOverBefore && (
+        <div className="h-0.5 bg-primary-500 mb-1 rounded"></div>
+      )}
       <div
+        draggable
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
         onClick={onClick}
-        className={`card p-4 cursor-move transition-smooth ${
+        className={`card p-4 cursor-move transition-smooth group relative ${
           isDragging
-            ? "opacity-50 shadow-lg"
-            : "hover:shadow-md hover:border-primary-300"
+            ? "opacity-50 shadow-lg ring-2 ring-primary-500"
+            : isDragOverAfter ? "border-b-2 border-primary-500" : "hover:shadow-md hover:border-primary-300"
         }`}
       >
+        <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <GripVertical size={16} className="text-gray-400" />
+        </div>
+
         <div className="flex items-start justify-between gap-2 mb-2">
           <h3 className="text-sm font-semibold text-gray-900 flex-1 break-words">
             {truncateText(card.title, 50)}
@@ -143,6 +174,10 @@ export function Card({ card, onDelete, onClick, isDragging }: CardProps) {
           ) : null}
         </div>
       </Modal>
+
+      {isDragOverAfter && (
+        <div className="h-0.5 bg-primary-500 mt-1 rounded"></div>
+      )}
     </>
   );
 }

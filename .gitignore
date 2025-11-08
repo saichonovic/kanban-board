@@ -35,4 +35,5 @@ yarn-error.log*
 *.swo
 
 # Build artifacts
+# TypeScript
 tsconfig.tsbuildinfo
