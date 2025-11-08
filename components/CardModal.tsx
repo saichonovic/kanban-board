@@ -49,7 +49,7 @@ export function CardModal({
       <div className="space-y-6">
         {/* Card Title */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Title
           </label>
           {isEditingTitle ? (
@@ -83,10 +83,10 @@ export function CardModal({
                 setIsEditingTitle(true);
                 setEditedTitle(card.title);
               }}
-              className="p-3 rounded-lg bg-gray-50 border border-gray-200 cursor-pointer
-                         hover:bg-gray-100 transition-smooth"
+              className="p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 cursor-pointer
+                         hover:bg-gray-100 dark:hover:bg-gray-600 transition-smooth"
             >
-              <h3 className="text-lg font-semibold text-gray-900">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                 {card.title}
               </h3>
             </div>
@@ -95,7 +95,7 @@ export function CardModal({
 
         {/* Description */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Description
           </label>
           <textarea
@@ -103,7 +103,8 @@ export function CardModal({
             onChange={(e) => setEditedDescription(e.target.value)}
             onBlur={handleSaveDescription}
             placeholder="Add a description..."
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg
+            className="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg
+                       bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100
                        focus:outline-none focus:ring-2 focus:ring-primary-500
                        resize-none transition-smooth"
             rows={3}
@@ -111,20 +112,20 @@ export function CardModal({
         </div>
 
         {/* Metadata */}
-        <div className="grid grid-cols-2 gap-4 p-3 rounded-lg bg-gray-50">
+        <div className="grid grid-cols-2 gap-4 p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
           <div>
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
               Created
             </p>
-            <p className="text-sm text-gray-700 mt-1">
+            <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">
               {formatDate(card.createdAt)}
             </p>
           </div>
           <div>
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
               Updated
             </p>
-            <p className="text-sm text-gray-700 mt-1">
+            <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">
               {formatDate(card.updatedAt)}
             </p>
           </div>

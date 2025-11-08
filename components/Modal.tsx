@@ -38,17 +38,17 @@ export function Modal({
       {/* Modal */}
       <div
         className={cn(
-          "relative w-full mx-4 bg-white rounded-xl shadow-soft-lg",
+          "relative w-full mx-4 bg-white dark:bg-gray-800 rounded-xl shadow-soft-lg",
           "animate-scaleIn z-10",
           sizeClasses[size]
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+        <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{title}</h2>
           <button
             onClick={onClose}
-            className="p-1 text-gray-500 hover:bg-gray-100 rounded-lg transition-smooth"
+            className="p-1 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-smooth"
           >
             <X size={20} />
           </button>

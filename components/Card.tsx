@@ -95,18 +95,18 @@ export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnI
         }`}
       >
         <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
-          <GripVertical size={16} className="text-gray-400" />
+          <GripVertical size={16} className="text-gray-400 dark:text-gray-500" />
         </div>
 
         <div className="flex items-start justify-between gap-2 mb-2">
-          <h3 className="text-sm font-semibold text-gray-900 flex-1 break-words">
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex-1 break-words">
             {truncateText(card.title, 50)}
           </h3>
           <div className="flex gap-1.5 flex-shrink-0">
             <button
               onClick={generatePrompt}
               disabled={isGeneratingPrompt}
-              className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50
+              className="p-1.5 text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900
                          rounded transition-smooth disabled:opacity-50 disabled:cursor-not-allowed"
               title="Generate AI prompt for this card"
             >
@@ -117,7 +117,7 @@ export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnI
                 e.stopPropagation();
                 onDelete();
               }}
-              className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50
+              className="p-1.5 text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900
                          rounded transition-smooth flex-shrink-0"
             >
               <Trash2 size={16} />
@@ -126,13 +126,13 @@ export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnI
         </div>
 
         {card.description && (
-          <p className="text-xs text-gray-600 mb-3 line-clamp-2">
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">
             {truncateText(card.description, 80)}
           </p>
         )}
 
         {card.notes.length > 0 && (
-          <div className="flex items-center gap-1 text-xs text-gray-500">
+          <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
             <MessageSquare size={14} />
             <span>
               {card.notes.length} note{card.notes.length !== 1 ? "s" : ""}
@@ -149,24 +149,24 @@ export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnI
       >
         <div className="space-y-4">
           {error ? (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-700">{error}</p>
+            <div className="p-4 bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700 rounded-lg">
+              <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
             </div>
           ) : generatedPrompt ? (
             <>
-              <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">
-                <p className="text-sm text-gray-700 whitespace-pre-wrap">
+              <div className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
                   {generatedPrompt}
                 </p>
               </div>
               <button
                 onClick={copyToClipboard}
-                className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white
+                className="w-full px-4 py-2 bg-blue-600 dark:bg-blue-700 hover:bg-blue-700 dark:hover:bg-blue-600 text-white
                            rounded-lg transition-smooth font-medium"
               >
                 Copy to Clipboard
               </button>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 You can paste this prompt into Claude Code to implement this
                 feature.
               </p>
