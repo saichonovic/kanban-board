@@ -22,7 +22,7 @@ export function Card({ card, onDelete, onClick, isDragging }: CardProps) {
       }`}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
-        <h3 className="text-sm font-semibold text-gray-900 flex-1 break-words">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex-1 break-words">
           {truncateText(card.title, 50)}
         </h3>
         <button
@@ -30,7 +30,7 @@ export function Card({ card, onDelete, onClick, isDragging }: CardProps) {
             e.stopPropagation();
             onDelete();
           }}
-          className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50
+          className="p-1.5 text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900
                      rounded transition-smooth flex-shrink-0"
         >
           <Trash2 size={16} />
@@ -38,13 +38,13 @@ export function Card({ card, onDelete, onClick, isDragging }: CardProps) {
       </div>
 
       {card.description && (
-        <p className="text-xs text-gray-600 mb-3 line-clamp-2">
+        <p className="text-xs text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">
           {truncateText(card.description, 80)}
         </p>
       )}
 
       {card.notes.length > 0 && (
-        <div className="flex items-center gap-1 text-xs text-gray-500">
+        <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
           <MessageSquare size={14} />
           <span>{card.notes.length} note{card.notes.length !== 1 ? "s" : ""}</span>
         </div>

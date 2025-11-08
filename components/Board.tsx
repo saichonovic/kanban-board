@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import { Column as ColumnType, Card as CardType } from "@/lib/types";
 import { Column } from "./Column";
 import { CardModal } from "./CardModal";
+import { ThemeToggle } from "./ThemeToggle";
 import { Plus } from "lucide-react";
 
 interface BoardProps {
@@ -139,13 +140,16 @@ export function Board({
     <div className="min-h-screen p-4 sm:p-6">
       <div className="max-w-full">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
-            Project Board
-          </h1>
-          <p className="text-gray-600">
-            Organize your tasks with drag and drop
-          </p>
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">
+              Project Board
+            </h1>
+            <p className="text-gray-600 dark:text-gray-300">
+              Organize your tasks with drag and drop
+            </p>
+          </div>
+          <ThemeToggle />
         </div>
 
         {/* Columns Container */}
@@ -184,7 +188,7 @@ export function Board({
           {/* Add Column Button */}
           <div className="flex-shrink-0 w-full sm:w-96">
             {isAddingColumn ? (
-              <div className="p-4 rounded-lg bg-white border border-gray-200 shadow-soft">
+              <div className="p-4 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-soft">
                 <input
                   type="text"
                   value={newColumnTitle}
@@ -218,8 +222,9 @@ export function Board({
               <button
                 onClick={() => setIsAddingColumn(true)}
                 className="w-full h-full min-h-32 flex items-center justify-center
-                           rounded-lg border-2 border-dashed border-gray-300
-                           text-gray-600 hover:border-primary-400 hover:text-primary-600
+                           rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600
+                           text-gray-600 dark:text-gray-400 hover:border-primary-400 dark:hover:border-primary-500
+                           hover:text-primary-600 dark:hover:text-primary-400
                            transition-smooth font-medium"
               >
                 <Plus size={24} className="mr-2" />

@@ -15,6 +15,11 @@ html {
 body {
   background: linear-gradient(135deg, #f3f0ff 0%, #f0fdfa 100%);
   min-height: 100vh;
+  transition: background-color 0.3s ease-out, color 0.3s ease-out;
+}
+
+html.dark body {
+  background: linear-gradient(135deg, #0f172a 0%, #1a1f3a 100%);
 }
 
 /* Custom scrollbar */
@@ -36,6 +41,18 @@ body {
   background: rgba(139, 92, 246, 0.5);
 }
 
+html.dark ::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.4);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.6);
+}
+
 /* Smooth transitions */
 @layer components {
   .transition-smooth {
@@ -53,38 +70,44 @@ body {
   }
 
   .focus-ring {
-    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-smooth;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-smooth dark:focus:ring-offset-gray-900;
   }
 
   .input-field {
     @apply w-full px-4 py-2.5 rounded-lg border border-gray-200
            bg-white text-gray-900 placeholder-gray-400
            focus:outline-none focus:ring-2 focus:ring-primary-500
-           focus:border-transparent transition-smooth;
+           focus:border-transparent transition-smooth
+           dark:bg-gray-800 dark:text-gray-100 dark:border-gray-700
+           dark:placeholder-gray-500 dark:focus:ring-primary-400;
   }
 
   .btn-primary {
     @apply inline-flex items-center justify-center px-4 py-2.5
            rounded-lg bg-primary-600 text-white font-medium
            hover:bg-primary-700 active:bg-primary-800
-           transition-smooth focus-ring;
+           transition-smooth focus-ring
+           dark:bg-primary-600 dark:hover:bg-primary-500 dark:active:bg-primary-700;
   }
 
   .btn-secondary {
     @apply inline-flex items-center justify-center px-4 py-2.5
            rounded-lg bg-secondary-600 text-white font-medium
            hover:bg-secondary-700 active:bg-secondary-800
-           transition-smooth focus-ring;
+           transition-smooth focus-ring
+           dark:bg-secondary-600 dark:hover:bg-secondary-500 dark:active:bg-secondary-700;
   }
 
   .btn-ghost {
     @apply inline-flex items-center justify-center px-3 py-2
            rounded-lg text-gray-700 hover:bg-gray-100
-           transition-smooth focus-ring;
+           transition-smooth focus-ring
+           dark:text-gray-300 dark:hover:bg-gray-700;
   }
 
   .card {
     @apply bg-white rounded-lg border border-gray-200
-           shadow-soft hover:shadow-soft-lg transition-smooth;
+           shadow-soft hover:shadow-soft-lg transition-smooth
+           dark:bg-gray-800 dark:border-gray-700;
   }
 }
