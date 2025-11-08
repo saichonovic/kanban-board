@@ -40,6 +40,8 @@ export function Board({
   const [draggedCardId, setDraggedCardId] = useState<string | null>(null);
   const [draggedFromColumnId, setDraggedFromColumnId] = useState<string | null>(null);
   const [dragOverColumnId, setDragOverColumnId] = useState<string | null>(null);
+  const [dragOverCardId, setDragOverCardId] = useState<string | null>(null);
+  const [dropPosition, setDropPosition] = useState<"before" | "after">("after");
 
   const handleAddColumn = () => {
     if (newColumnTitle.trim()) {
@@ -71,6 +73,14 @@ export function Board({
     setDragOverColumnId(null);
   }, []);
 
+  const handleCardDragOver = useCallback(
+    (e: React.DragEvent, cardId: string, position: "before" | "after") => {
+      setDragOverCardId(cardId);
+      setDropPosition(position);
+    },
+    []
+  );
+
   const handleCardDrop = useCallback(
     (e: React.DragEvent, toColumnId: string) => {
       e.preventDefault();
@@ -86,16 +96,24 @@ export function Board({
       const toColumn = columns.find((c) => c.id === toColumnId);
       if (!toColumn) return;
 
-      // Find drop position
-      const dropIndex = toColumn.cards.length;
+      // Calculate drop index based on drag over card and position
+      let dropIndex = toColumn.cards.length;
+
+      if (dragOverCardId) {
+        const overCardIndex = toColumn.cards.findIndex((c) => c.id === dragOverCardId);
+        if (overCardIndex !== -1) {
+          dropIndex = dropPosition === "before" ? overCardIndex : overCardIndex + 1;
+        }
+      }
 
       onMoveCard(draggedCardId, draggedFromColumnId, toColumnId, dropIndex);
 
       setDraggedCardId(null);
       setDraggedFromColumnId(null);
       setDragOverColumnId(null);
+      setDragOverCardId(null);
     },
-    [columns, draggedCardId, draggedFromColumnId, onMoveCard]
+    [columns, draggedCardId, draggedFromColumnId, dragOverCardId, dropPosition, onMoveCard]
   );
 
   const handleUpdateCard = useCallback(
@@ -177,6 +195,10 @@ export function Board({
                 }}
                 isDraggingOver={dragOverColumnId === column.id}
                 draggedCardId={draggedCardId || undefined}
+                onCardDragStart={handleCardDragStart}
+                onCardDragOver={handleCardDragOver}
+                dragOverCardId={dragOverCardId || undefined}
+                dropPosition={dropPosition}
               />
             </div>
           ))}

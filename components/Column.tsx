@@ -15,6 +15,10 @@ interface ColumnProps {
   onCardClick: (card: CardType) => void;
   isDraggingOver?: boolean;
   draggedCardId?: string;
+  onCardDragStart?: (e: React.DragEvent, cardId: string, columnId: string) => void;
+  onCardDragOver?: (e: React.DragEvent, cardId: string, position: "before" | "after") => void;
+  dragOverCardId?: string;
+  dropPosition?: "before" | "after";
 }
 
 export function Column({
@@ -26,6 +30,10 @@ export function Column({
   onCardClick,
   isDraggingOver,
   draggedCardId,
+  onCardDragStart,
+  onCardDragOver,
+  dragOverCardId,
+  dropPosition,
 }: ColumnProps) {
   const [isAddingCard, setIsAddingCard] = useState(false);
   const [newCardTitle, setNewCardTitle] = useState("");
@@ -129,9 +137,14 @@ export function Column({
             <Card
               key={card.id}
               card={card}
+              columnId={column.id}
               onDelete={() => onDeleteCard(card.id)}
               onClick={() => onCardClick(card)}
               isDragging={draggedCardId === card.id}
+              onDragStart={onCardDragStart}
+              onDragOver={onCardDragOver}
+              isDragOverBefore={dragOverCardId === card.id && dropPosition === "before"}
+              isDragOverAfter={dragOverCardId === card.id && dropPosition === "after"}
             />
           ))
         )}
