@@ -1,4 +1,4 @@
-import { OpenAI } from "openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
@@ -12,23 +12,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
-        { error: "OpenAI API key is not configured" },
+        { error: "Gemini API key is not configured" },
         { status: 500 }
       );
     }
 
-    const client = new OpenAI({ apiKey });
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
-    const message = await client.chat.completions.create({
-      model: "gpt-4o-mini",
-      max_tokens: 1024,
-      messages: [
-        {
-          role: "user",
-          content: `You are a helpful assistant that converts project management task titles into detailed feature implementation prompts for developers.
+    const prompt = `You are a helpful assistant that converts project management task titles into detailed feature implementation prompts for developers.
 
 Given the following task title from a Kanban board: "${cardTitle}"
 
@@ -38,14 +33,12 @@ Generate a detailed, actionable prompt that a developer could give to Claude Cod
 3. Suggest the approach or architecture if applicable
 4. Be specific and actionable
 
-Provide ONLY the prompt text, nothing else. Make it concise but comprehensive (2-4 sentences).`,
-        },
-      ],
-    });
+Provide ONLY the prompt text, nothing else. Make it concise but comprehensive (2-4 sentences).`;
 
-    const prompt = message.choices[0].message.content || "";
+    const result = await model.generateContent(prompt);
+    const generatedPrompt = result.response.text();
 
-    return NextResponse.json({ prompt });
+    return NextResponse.json({ prompt: generatedPrompt });
   } catch (error) {
     console.error("Error generating prompt:", error);
     return NextResponse.json(

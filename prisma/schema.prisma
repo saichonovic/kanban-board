@@ -1,0 +1,114 @@
+// Prisma schema for Kanban Board Application
+// This defines all the tables and relationships for user management,
+// boards, columns, cards, and notes.
+
+generator client {
+  provider = "prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Users table - store user credentials and account info
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  passwordHash String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  boards Board[]
+
+  @@index([email])
+  @@index([username])
+  @@map("users")
+}
+
+// Boards table - each user can have multiple boards
+model Board {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Foreign keys
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Relations
+  columns   Column[]
+
+  @@index([userId])
+  @@map("boards")
+}
+
+// Columns table - represents task statuses (To Do, In Progress, Done, etc.)
+model Column {
+  id        String   @id @default(cuid())
+  title     String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Foreign keys
+  boardId   String
+  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  // Relations
+  cards     Card[]
+
+  @@index([boardId])
+  @@map("columns")
+}
+
+// Cards table - individual tasks/items on the board
+model Card {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Foreign keys
+  columnId    String
+  column      Column   @relation(fields: [columnId], references: [id], onDelete: Cascade)
+
+  // Relations
+  notes       Note[]
+
+  @@index([columnId])
+  @@map("cards")
+}
+
+// Notes table - comments/details attached to cards
+model Note {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Foreign keys
+  cardId    String
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId])
+  @@map("notes")
+}
+
+// Configuration table - store app-level settings
+model Configuration {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([key])
+  @@map("configurations")
+}
