@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: linear-gradient(135deg, #f3f0ff 0%, #f0fdfa 100%);
+  min-height: 100vh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.5);
+}
+
+/* Smooth transitions */
+@layer components {
+  .transition-smooth {
+    @apply transition-all duration-200 ease-out;
+  }
+
+  .shadow-soft {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08),
+                0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  }
+
+  .shadow-soft-lg {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+                0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-smooth;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-2.5 rounded-lg border border-gray-200
+           bg-white text-gray-900 placeholder-gray-400
+           focus:outline-none focus:ring-2 focus:ring-primary-500
+           focus:border-transparent transition-smooth;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-4 py-2.5
+           rounded-lg bg-primary-600 text-white font-medium
+           hover:bg-primary-700 active:bg-primary-800
+           transition-smooth focus-ring;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-4 py-2.5
+           rounded-lg bg-secondary-600 text-white font-medium
+           hover:bg-secondary-700 active:bg-secondary-800
+           transition-smooth focus-ring;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center px-3 py-2
+           rounded-lg text-gray-700 hover:bg-gray-100
+           transition-smooth focus-ring;
+  }
+
+  .card {
+    @apply bg-white rounded-lg border border-gray-200
+           shadow-soft hover:shadow-soft-lg transition-smooth;
+  }
+}

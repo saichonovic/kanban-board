@@ -1,0 +1,250 @@
+"use client";
+
+import { useState, useCallback } from "react";
+import { Column as ColumnType, Card as CardType } from "@/lib/types";
+import { Column } from "./Column";
+import { CardModal } from "./CardModal";
+import { Plus } from "lucide-react";
+
+interface BoardProps {
+  columns: ColumnType[];
+  onAddColumn: (title: string) => void;
+  onUpdateColumn: (columnId: string, updates: Partial<ColumnType>) => void;
+  onDeleteColumn: (columnId: string) => void;
+  onAddCard: (columnId: string, title: string, description?: string) => void;
+  onUpdateCard: (columnId: string, cardId: string, updates: Partial<CardType>) => void;
+  onDeleteCard: (columnId: string, cardId: string) => void;
+  onMoveCard: (cardId: string, fromColumnId: string, toColumnId: string, toIndex: number) => void;
+  onAddNote: (columnId: string, cardId: string, content: string) => void;
+  onUpdateNote: (columnId: string, cardId: string, noteId: string, content: string) => void;
+  onDeleteNote: (columnId: string, cardId: string, noteId: string) => void;
+}
+
+export function Board({
+  columns,
+  onAddColumn,
+  onUpdateColumn,
+  onDeleteColumn,
+  onAddCard,
+  onUpdateCard,
+  onDeleteCard,
+  onMoveCard,
+  onAddNote,
+  onUpdateNote,
+  onDeleteNote,
+}: BoardProps) {
+  const [isAddingColumn, setIsAddingColumn] = useState(false);
+  const [newColumnTitle, setNewColumnTitle] = useState("");
+  const [selectedCard, setSelectedCard] = useState<CardType | null>(null);
+  const [selectedCardColumnId, setSelectedCardColumnId] = useState<string | null>(null);
+  const [draggedCardId, setDraggedCardId] = useState<string | null>(null);
+  const [draggedFromColumnId, setDraggedFromColumnId] = useState<string | null>(null);
+  const [dragOverColumnId, setDragOverColumnId] = useState<string | null>(null);
+
+  const handleAddColumn = () => {
+    if (newColumnTitle.trim()) {
+      onAddColumn(newColumnTitle);
+      setNewColumnTitle("");
+      setIsAddingColumn(false);
+    }
+  };
+
+  const handleCardDragStart = useCallback(
+    (e: React.DragEvent, cardId: string, columnId: string) => {
+      setDraggedCardId(cardId);
+      setDraggedFromColumnId(columnId);
+      e.dataTransfer.effectAllowed = "move";
+    },
+    []
+  );
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  }, []);
+
+  const handleColumnDragOver = useCallback((columnId: string) => {
+    setDragOverColumnId(columnId);
+  }, []);
+
+  const handleColumnDragLeave = useCallback(() => {
+    setDragOverColumnId(null);
+  }, []);
+
+  const handleCardDrop = useCallback(
+    (e: React.DragEvent, toColumnId: string) => {
+      e.preventDefault();
+
+      if (!draggedCardId || !draggedFromColumnId) return;
+
+      const fromColumn = columns.find((c) => c.id === draggedFromColumnId);
+      if (!fromColumn) return;
+
+      const draggedCard = fromColumn.cards.find((c) => c.id === draggedCardId);
+      if (!draggedCard) return;
+
+      const toColumn = columns.find((c) => c.id === toColumnId);
+      if (!toColumn) return;
+
+      // Find drop position
+      const dropIndex = toColumn.cards.length;
+
+      onMoveCard(draggedCardId, draggedFromColumnId, toColumnId, dropIndex);
+
+      setDraggedCardId(null);
+      setDraggedFromColumnId(null);
+      setDragOverColumnId(null);
+    },
+    [columns, draggedCardId, draggedFromColumnId, onMoveCard]
+  );
+
+  const handleUpdateCard = useCallback(
+    (updates: Partial<CardType>) => {
+      if (selectedCard && selectedCardColumnId) {
+        onUpdateCard(selectedCardColumnId, selectedCard.id, updates);
+        setSelectedCard({ ...selectedCard, ...updates });
+      }
+    },
+    [selectedCard, selectedCardColumnId, onUpdateCard]
+  );
+
+  const handleAddNote = useCallback(
+    (content: string) => {
+      if (selectedCard && selectedCardColumnId) {
+        onAddNote(selectedCardColumnId, selectedCard.id, content);
+      }
+    },
+    [selectedCard, selectedCardColumnId, onAddNote]
+  );
+
+  const handleUpdateNote = useCallback(
+    (noteId: string, content: string) => {
+      if (selectedCard && selectedCardColumnId) {
+        onUpdateNote(selectedCardColumnId, selectedCard.id, noteId, content);
+      }
+    },
+    [selectedCard, selectedCardColumnId, onUpdateNote]
+  );
+
+  const handleDeleteNote = useCallback(
+    (noteId: string) => {
+      if (selectedCard && selectedCardColumnId) {
+        onDeleteNote(selectedCardColumnId, selectedCard.id, noteId);
+      }
+    },
+    [selectedCard, selectedCardColumnId, onDeleteNote]
+  );
+
+  return (
+    <div className="min-h-screen p-4 sm:p-6">
+      <div className="max-w-full">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
+            Project Board
+          </h1>
+          <p className="text-gray-600">
+            Organize your tasks with drag and drop
+          </p>
+        </div>
+
+        {/* Columns Container */}
+        <div
+          className="flex gap-6 overflow-x-auto pb-4 -mx-4 px-4 sm:mx-0 sm:px-0"
+          onDragOver={handleDragOver}
+        >
+          {columns.map((column) => (
+            <div
+              key={column.id}
+              onDragOver={() => handleColumnDragOver(column.id)}
+              onDragLeave={handleColumnDragLeave}
+              onDrop={(e) => handleCardDrop(e, column.id)}
+              className="transition-smooth"
+            >
+              <Column
+                column={column}
+                onAddCard={(title, description) =>
+                  onAddCard(column.id, title, description)
+                }
+                onDeleteCard={(cardId) => onDeleteCard(column.id, cardId)}
+                onUpdateColumn={(updates) =>
+                  onUpdateColumn(column.id, updates)
+                }
+                onDeleteColumn={() => onDeleteColumn(column.id)}
+                onCardClick={(card) => {
+                  setSelectedCard(card);
+                  setSelectedCardColumnId(column.id);
+                }}
+                isDraggingOver={dragOverColumnId === column.id}
+                draggedCardId={draggedCardId || undefined}
+              />
+            </div>
+          ))}
+
+          {/* Add Column Button */}
+          <div className="flex-shrink-0 w-full sm:w-96">
+            {isAddingColumn ? (
+              <div className="p-4 rounded-lg bg-white border border-gray-200 shadow-soft">
+                <input
+                  type="text"
+                  value={newColumnTitle}
+                  onChange={(e) => setNewColumnTitle(e.target.value)}
+                  placeholder="Column name..."
+                  className="input-field mb-3"
+                  autoFocus
+                  onKeyPress={(e) => {
+                    if (e.key === "Enter") handleAddColumn();
+                  }}
+                />
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleAddColumn}
+                    className="btn-primary flex-1"
+                  >
+                    Create
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsAddingColumn(false);
+                      setNewColumnTitle("");
+                    }}
+                    className="btn-ghost flex-1"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => setIsAddingColumn(true)}
+                className="w-full h-full min-h-32 flex items-center justify-center
+                           rounded-lg border-2 border-dashed border-gray-300
+                           text-gray-600 hover:border-primary-400 hover:text-primary-600
+                           transition-smooth font-medium"
+              >
+                <Plus size={24} className="mr-2" />
+                Add Column
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Card Modal */}
+      {selectedCard && (
+        <CardModal
+          isOpen={!!selectedCard}
+          card={selectedCard}
+          onClose={() => {
+            setSelectedCard(null);
+            setSelectedCardColumnId(null);
+          }}
+          onUpdateCard={handleUpdateCard}
+          onAddNote={handleAddNote}
+          onUpdateNote={handleUpdateNote}
+          onDeleteNote={handleDeleteNote}
+        />
+      )}
+    </div>
+  );
+}
