@@ -6,12 +6,16 @@ The PostgreSQL database integration is **100% complete** and ready to use!
 
 ## 🚀 Quick Start
 
-### 1. Start PostgreSQL
-```bash
-docker-compose up -d
-```
+### 1. Install & Setup Local PostgreSQL
+See **LOCAL_POSTGRESQL_SETUP.md** for detailed instructions.
 
-### 2. Create Database
+Quick summary:
+- Download PostgreSQL 15+ from https://www.postgresql.org/download/windows/
+- Install and remember your superuser password
+- Create database `kanban_db` and user `kanban_user`
+- Ensure PostgreSQL service is running
+
+### 2. Create Database Schema
 ```bash
 npx prisma migrate dev --name init
 ```
@@ -88,39 +92,53 @@ curl -X POST http://localhost:3000/api/auth/register \
 ## 🛠️ Common Commands
 
 ```bash
-# Start Docker
-docker-compose up -d
+# Start PostgreSQL service (Windows)
+Start-Service postgresql-x64-15
 
-# View database UI
+# View database UI (Prisma Studio)
 npx prisma studio
 
-# View logs
-docker-compose logs -f postgres
+# Connect to database via CLI
+psql -U kanban_user -d kanban_db
 
 # Reset database
 npx prisma migrate reset
 
-# Stop Docker
-docker-compose down
+# Check migration status
+npx prisma migrate status
+
+# Stop PostgreSQL service
+Stop-Service postgresql-x64-15
 ```
 
 ## ⚠️ Troubleshooting
 
 **Cannot connect to database?**
 ```bash
-docker-compose up -d
-docker ps
+# Check if PostgreSQL service is running
+Get-Service postgresql-x64-15
+
+# Start it if not running
+Start-Service postgresql-x64-15
 ```
 
-**Port 5432 in use?**
-Edit docker-compose.yml and change to port 5433
+**"psql: error: could not connect to server"**
+- PostgreSQL service is not running
+- Start it: `Start-Service postgresql-x64-15`
+
+**"password authentication failed"**
+- Password is incorrect
+- Check `.env.local` matches your PostgreSQL credentials
+
+**"database 'kanban_db' does not exist"**
+- Create it: `psql -U postgres -c "CREATE DATABASE kanban_db;"`
 
 **Need to reset?**
 ```bash
-docker-compose down -v
-docker-compose up -d
-npx prisma migrate dev --name init
+npx prisma migrate reset
 ```
+
+See **LOCAL_POSTGRESQL_SETUP.md** for detailed troubleshooting.
 
 ---
 
