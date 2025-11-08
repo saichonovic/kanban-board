@@ -13,7 +13,11 @@
       "Bash(git commit:*)",
       "Bash(git merge:*)",
       "Bash(cd:*)",
-      "Bash(npx prisma init)"
+      "Bash(npx prisma init)",
+      "Bash(refreshenv:*)",
+      "Bash($null)",
+      "Bash(psql:*)",
+      "Bash(\"C:\\Program Files\\PostgreSQL\\15\\bin\\psql.exe\" --version)"
     ],
     "deny": [],
     "ask": []
