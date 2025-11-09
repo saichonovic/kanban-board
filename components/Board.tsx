@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Column as ColumnType, Card as CardType } from "@/lib/types";
 import { Column } from "./Column";
 import { CardModal } from "./CardModal";
 import { ThemeToggle } from "./ThemeToggle";
-import { Plus } from "lucide-react";
+import { Plus, Undo2, Redo2 } from "lucide-react";
 
 interface BoardProps {
   columns: ColumnType[];
@@ -19,6 +19,10 @@ interface BoardProps {
   onAddNote: (columnId: string, cardId: string, content: string) => void;
   onUpdateNote: (columnId: string, cardId: string, noteId: string, content: string) => void;
   onDeleteNote: (columnId: string, cardId: string, noteId: string) => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
 export function Board({
@@ -33,6 +37,10 @@ export function Board({
   onAddNote,
   onUpdateNote,
   onDeleteNote,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
 }: BoardProps) {
   const [isAddingColumn, setIsAddingColumn] = useState(false);
   const [newColumnTitle, setNewColumnTitle] = useState("");
@@ -43,6 +51,42 @@ export function Board({
   const [dragOverColumnId, setDragOverColumnId] = useState<string | null>(null);
   const [dragOverCardId, setDragOverCardId] = useState<string | null>(null);
   const [dropPosition, setDropPosition] = useState<"before" | "after">("after");
+
+  // Keyboard shortcuts: Ctrl+Z for undo, Ctrl+Y or Ctrl+Shift+Z for redo
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Check if the key event is from an input field or textarea
+      const target = e.target as HTMLElement;
+      const isInput =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement;
+
+      // Only handle shortcuts when not typing in an input
+      if (!isInput) {
+        // Ctrl+Z (Cmd+Z on Mac) for undo
+        if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
+          e.preventDefault();
+          if (canUndo) {
+            onUndo();
+          }
+        }
+
+        // Ctrl+Y or Ctrl+Shift+Z (Cmd+Shift+Z on Mac) for redo
+        if (
+          (e.ctrlKey || e.metaKey) &&
+          (e.key === "y" || (e.key === "z" && e.shiftKey))
+        ) {
+          e.preventDefault();
+          if (canRedo) {
+            onRedo();
+          }
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [canUndo, canRedo, onUndo, onRedo]);
 
   const handleAddColumn = () => {
     if (newColumnTitle.trim()) {
@@ -167,7 +211,40 @@ export function Board({
               Organize your tasks with drag and drop
             </p>
           </div>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            {/* Undo/Redo Buttons */}
+            <div className="flex gap-1 bg-white dark:bg-gray-800 rounded-lg p-1 border border-gray-200 dark:border-gray-700 shadow-soft">
+              <button
+                onClick={onUndo}
+                disabled={!canUndo}
+                title="Undo (Ctrl+Z)"
+                className="p-2 rounded-md transition-smooth
+                           hover:bg-gray-100 dark:hover:bg-gray-700
+                           disabled:opacity-50 disabled:cursor-not-allowed
+                           disabled:hover:bg-transparent dark:disabled:hover:bg-transparent"
+              >
+                <Undo2
+                  size={20}
+                  className="text-gray-700 dark:text-gray-300"
+                />
+              </button>
+              <button
+                onClick={onRedo}
+                disabled={!canRedo}
+                title="Redo (Ctrl+Y)"
+                className="p-2 rounded-md transition-smooth
+                           hover:bg-gray-100 dark:hover:bg-gray-700
+                           disabled:opacity-50 disabled:cursor-not-allowed
+                           disabled:hover:bg-transparent dark:disabled:hover:bg-transparent"
+              >
+                <Redo2
+                  size={20}
+                  className="text-gray-700 dark:text-gray-300"
+                />
+              </button>
+            </div>
+            <ThemeToggle />
+          </div>
         </div>
 
         {/* Columns Container */}

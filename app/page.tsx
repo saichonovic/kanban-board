@@ -54,6 +54,10 @@ export default function Home() {
     addNote,
     updateNote,
     deleteNote,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   } = useBoardState(boardData);
 
   // Sync state to localStorage whenever it changes
@@ -91,6 +95,10 @@ export default function Home() {
       onAddNote={addNote}
       onUpdateNote={updateNote}
       onDeleteNote={deleteNote}
+      onUndo={undo}
+      onRedo={redo}
+      canUndo={canUndo}
+      canRedo={canRedo}
     />
   );
 }

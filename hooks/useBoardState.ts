@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
 import { Column, Card, Note, BoardState } from "@/lib/types";
 import { generateId } from "@/lib/utils";
+import { useUndoRedo, type UndoRedoState } from "./useUndoRedo";
 
 const DEFAULT_COLUMNS: Column[] = [
   {
@@ -32,7 +33,7 @@ const DEFAULT_COLUMNS: Column[] = [
 ];
 
 export function useBoardState(initialState: BoardState) {
-  const [state, setState] = useState<BoardState>(initialState);
+  const { state, setState, undo, redo, canUndo, canRedo, clearHistory } = useUndoRedo<BoardState>(initialState, 50);
 
   // Column operations
   const addColumn = useCallback((title: string) => {
@@ -282,5 +283,10 @@ export function useBoardState(initialState: BoardState) {
     addNote,
     updateNote,
     deleteNote,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    clearHistory,
   };
 }
