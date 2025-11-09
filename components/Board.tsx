@@ -5,7 +5,9 @@ import { Column as ColumnType, Card as CardType } from "@/lib/types";
 import { Column } from "./Column";
 import { CardModal } from "./CardModal";
 import { ThemeToggle } from "./ThemeToggle";
-import { Plus } from "lucide-react";
+import { SettingsPanel } from "./SettingsPanel";
+import { useSettings } from "@/hooks/useSettings";
+import { Plus, Settings } from "lucide-react";
 
 interface BoardProps {
   columns: ColumnType[];
@@ -34,8 +36,10 @@ export function Board({
   onUpdateNote,
   onDeleteNote,
 }: BoardProps) {
+  const { settings, updateSettings, resetSettings } = useSettings();
   const [isAddingColumn, setIsAddingColumn] = useState(false);
   const [newColumnTitle, setNewColumnTitle] = useState("");
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [selectedCard, setSelectedCard] = useState<CardType | null>(null);
   const [selectedCardColumnId, setSelectedCardColumnId] = useState<string | null>(null);
   const [draggedCardId, setDraggedCardId] = useState<string | null>(null);
@@ -167,7 +171,17 @@ export function Board({
               Organize your tasks with drag and drop
             </p>
           </div>
-          <ThemeToggle />
+          <div className="flex gap-2">
+            <button
+              onClick={() => setIsSettingsOpen(true)}
+              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-smooth
+                         text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              title="Settings"
+            >
+              <Settings size={24} />
+            </button>
+            <ThemeToggle />
+          </div>
         </div>
 
         {/* Columns Container */}
@@ -203,12 +217,13 @@ export function Board({
                 onCardDragOver={handleCardDragOver}
                 dragOverCardId={dragOverCardId || undefined}
                 dropPosition={dropPosition}
+                columnWidth={settings.defaultColumnWidth}
               />
             </div>
           ))}
 
           {/* Add Column Button */}
-          <div className="flex-shrink-0 w-full sm:w-96">
+          <div className="flex-shrink-0" style={{ width: `${settings.defaultColumnWidth}px` }}>
             {isAddingColumn ? (
               <div className="p-4 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-soft">
                 <input
@@ -272,6 +287,15 @@ export function Board({
           onDeleteNote={handleDeleteNote}
         />
       )}
+
+      {/* Settings Panel */}
+      <SettingsPanel
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        settings={settings}
+        onSettingsChange={updateSettings}
+        onReset={resetSettings}
+      />
     </div>
   );
 }

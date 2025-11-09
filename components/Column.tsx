@@ -19,6 +19,7 @@ interface ColumnProps {
   onCardDragOver?: (e: React.DragEvent, cardId: string, position: "before" | "after") => void;
   dragOverCardId?: string;
   dropPosition?: "before" | "after";
+  columnWidth?: number;
 }
 
 export function Column({
@@ -34,6 +35,7 @@ export function Column({
   onCardDragOver,
   dragOverCardId,
   dropPosition,
+  columnWidth = 384,
 }: ColumnProps) {
   const [isAddingCard, setIsAddingCard] = useState(false);
   const [newCardTitle, setNewCardTitle] = useState("");
@@ -58,7 +60,10 @@ export function Column({
   };
 
   return (
-    <div className="flex-shrink-0 w-full sm:w-96 flex flex-col max-h-[calc(100vh-120px)]">
+    <div
+      className="flex-shrink-0 flex flex-col max-h-[calc(100vh-120px)]"
+      style={{ width: `${columnWidth}px` }}
+    >
       {/* Column Header */}
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">

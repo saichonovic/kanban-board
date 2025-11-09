@@ -27,3 +27,11 @@ export interface BoardState {
   columns: Column[];
   lastUpdated: number;
 }
+
+export interface UserSettings {
+  theme: "light" | "dark" | "system";
+  defaultColumnWidth: number;
+  notificationEmail: boolean;
+  notificationInApp: boolean;
+  emailDigestFrequency: "immediate" | "daily" | "weekly" | "never";
+}
