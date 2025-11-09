@@ -73,6 +73,7 @@ model Card {
   order       Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
 
   // Foreign keys
   columnId    String
@@ -82,6 +83,7 @@ model Card {
   notes       Note[]
 
   @@index([columnId])
+  @@index([deletedAt])
   @@map("cards")
 }
 

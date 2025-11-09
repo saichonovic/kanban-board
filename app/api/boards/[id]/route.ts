@@ -22,6 +22,7 @@ async function getHandler(
           orderBy: { order: "asc" },
           include: {
             cards: {
+              where: { deletedAt: null },
               orderBy: { order: "asc" },
               include: {
                 notes: {
@@ -102,6 +103,7 @@ async function patchHandler(
           orderBy: { order: "asc" },
           include: {
             cards: {
+              where: { deletedAt: null },
               orderBy: { order: "asc" },
             },
           },

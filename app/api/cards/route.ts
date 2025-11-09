@@ -48,9 +48,9 @@ async function postHandler(
       );
     }
 
-    // Get the next order number
+    // Get the next order number (excluding deleted cards)
     const cardCount = await prisma.card.count({
-      where: { columnId },
+      where: { columnId, deletedAt: null },
     });
 
     // Create card

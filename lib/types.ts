@@ -12,6 +12,7 @@ export interface Card {
   notes: Note[];
   createdAt: number;
   updatedAt: number;
+  deletedAt?: number | null;
 }
 
 export interface Column {

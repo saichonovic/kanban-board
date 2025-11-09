@@ -5,7 +5,8 @@ import { Column as ColumnType, Card as CardType } from "@/lib/types";
 import { Column } from "./Column";
 import { CardModal } from "./CardModal";
 import { ThemeToggle } from "./ThemeToggle";
-import { Plus } from "lucide-react";
+import { DeletedCardsModal } from "./DeletedCardsModal";
+import { Plus, Trash2 } from "lucide-react";
 
 interface BoardProps {
   columns: ColumnType[];
@@ -43,6 +44,7 @@ export function Board({
   const [dragOverColumnId, setDragOverColumnId] = useState<string | null>(null);
   const [dragOverCardId, setDragOverCardId] = useState<string | null>(null);
   const [dropPosition, setDropPosition] = useState<"before" | "after">("after");
+  const [isDeletedCardsModalOpen, setIsDeletedCardsModalOpen] = useState(false);
 
   const handleAddColumn = () => {
     if (newColumnTitle.trim()) {
@@ -167,7 +169,19 @@ export function Board({
               Organize your tasks with drag and drop
             </p>
           </div>
-          <ThemeToggle />
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setIsDeletedCardsModalOpen(true)}
+              className="p-2 text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400
+                         hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-smooth
+                         flex items-center gap-2"
+              title="View deleted cards"
+            >
+              <Trash2 size={20} />
+              <span className="text-sm font-medium">Deleted</span>
+            </button>
+            <ThemeToggle />
+          </div>
         </div>
 
         {/* Columns Container */}
@@ -272,6 +286,12 @@ export function Board({
           onDeleteNote={handleDeleteNote}
         />
       )}
+
+      {/* Deleted Cards Modal */}
+      <DeletedCardsModal
+        isOpen={isDeletedCardsModalOpen}
+        onClose={() => setIsDeletedCardsModalOpen(false)}
+      />
     </div>
   );
 }

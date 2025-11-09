@@ -2,4 +2,4 @@
 // Prisma automatically looks for .env, .env.local, .env.*.local files
 
 // Optional: Uncomment to explicitly load .env.local for Prisma CLI
-// import "dotenv/config";
+import "dotenv/config";

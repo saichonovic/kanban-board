@@ -23,6 +23,7 @@ export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnI
   const [generatedPrompt, setGeneratedPrompt] = useState<string | null>(null);
   const [showPromptModal, setShowPromptModal] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   const generatePrompt = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -115,7 +116,7 @@ export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnI
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                onDelete();
+                setIsConfirmingDelete(true);
               }}
               className="p-1.5 text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900
                          rounded transition-smooth flex-shrink-0"
@@ -125,18 +126,49 @@ export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnI
           </div>
         </div>
 
-        {card.description && (
+        {card.description && !isConfirmingDelete && (
           <p className="text-xs text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">
             {truncateText(card.description, 80)}
           </p>
         )}
 
-        {card.notes.length > 0 && (
+        {card.notes.length > 0 && !isConfirmingDelete && (
           <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
             <MessageSquare size={14} />
             <span>
               {card.notes.length} note{card.notes.length !== 1 ? "s" : ""}
             </span>
+          </div>
+        )}
+
+        {isConfirmingDelete && (
+          <div className="mt-2 p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+            <p className="text-xs text-red-800 dark:text-red-300 mb-2 font-medium">
+              Delete this card?
+            </p>
+            <div className="flex gap-1.5">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete();
+                  setIsConfirmingDelete(false);
+                }}
+                className="flex-1 px-2 py-1 bg-red-600 dark:bg-red-700 hover:bg-red-700 dark:hover:bg-red-600
+                           text-white text-xs font-medium rounded transition-smooth"
+              >
+                Delete
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsConfirmingDelete(false);
+                }}
+                className="flex-1 px-2 py-1 bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500
+                           text-gray-900 dark:text-white text-xs font-medium rounded transition-smooth"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         )}
       </div>

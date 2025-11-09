@@ -69,7 +69,7 @@ async function patchHandler(
 }
 
 /**
- * DELETE /api/cards/[id] - Delete a card
+ * DELETE /api/cards/[id] - Soft delete a card (mark as deleted)
  */
 async function deleteHandler(
   request: NextRequest,
@@ -102,13 +102,19 @@ async function deleteHandler(
       );
     }
 
-    // Delete card (cascades to notes)
-    await prisma.card.delete({
+    // Soft delete card by setting deletedAt timestamp
+    const deletedCard = await prisma.card.update({
       where: { id },
+      data: {
+        deletedAt: new Date(),
+      },
+      include: {
+        notes: true,
+      },
     });
 
     return NextResponse.json(
-      { message: "Card deleted successfully" },
+      { message: "Card deleted successfully", card: deletedCard },
       { status: 200 }
     );
   } catch (error) {
