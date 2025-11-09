@@ -1,11 +1,17 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { Column as ColumnType, Card as CardType } from "@/lib/types";
+import { useState, useCallback, useMemo } from "react";
+import { Column as ColumnType, Card as CardType, FilterCriteria } from "@/lib/types";
 import { Column } from "./Column";
 import { CardModal } from "./CardModal";
 import { ThemeToggle } from "./ThemeToggle";
-import { Plus } from "lucide-react";
+import { FilterSearchBar } from "./FilterSearchBar";
+import { FilterChips } from "./FilterChips";
+import { FilterPanel } from "./FilterPanel";
+import { SavedFiltersDropdown } from "./SavedFiltersDropdown";
+import { useFilterContext } from "@/hooks/useFilterContext";
+import { filterCards } from "@/lib/filter";
+import { Plus, Filter } from "lucide-react";
 
 interface BoardProps {
   columns: ColumnType[];
@@ -43,6 +49,18 @@ export function Board({
   const [dragOverColumnId, setDragOverColumnId] = useState<string | null>(null);
   const [dragOverCardId, setDragOverCardId] = useState<string | null>(null);
   const [dropPosition, setDropPosition] = useState<"before" | "after">("after");
+
+  // Filter state
+  const {
+    filterState,
+    addFilter,
+    removeFilter,
+    clearFilters,
+    setOperator,
+    toggleFilterPanel,
+    closeFilterPanel,
+    getFilterGroup,
+  } = useFilterContext();
 
   const handleAddColumn = () => {
     if (newColumnTitle.trim()) {
@@ -154,6 +172,29 @@ export function Board({
     [selectedCard, selectedCardColumnId, onDeleteNote]
   );
 
+  // Apply filters to columns
+  const filteredColumns = useMemo(() => {
+    const filterGroup = getFilterGroup();
+    if (!filterGroup) {
+      return columns;
+    }
+
+    // Filter cards in each column
+    return columns.map((column) => ({
+      ...column,
+      cards: filterCards(column.cards, filterGroup),
+    }));
+  }, [columns, getFilterGroup]);
+
+  // Count total filtered cards
+  const totalFilteredCards = useMemo(() => {
+    return filteredColumns.reduce((sum, col) => sum + col.cards.length, 0);
+  }, [filteredColumns]);
+
+  const totalCards = useMemo(() => {
+    return columns.reduce((sum, col) => sum + col.cards.length, 0);
+  }, [columns]);
+
   return (
     <div className="min-h-screen p-4 sm:p-6">
       <div className="max-w-full">
@@ -165,9 +206,95 @@ export function Board({
             </h1>
             <p className="text-gray-600 dark:text-gray-300">
               Organize your tasks with drag and drop
+              {totalCards > 0 && (
+                <span className="ml-2 text-sm">
+                  ({totalFilteredCards} of {totalCards} cards)
+                </span>
+              )}
             </p>
           </div>
           <ThemeToggle />
+        </div>
+
+        {/* Search and Filter Bar */}
+        <div className="mb-6 space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div className="flex-1 min-w-0">
+              <FilterSearchBar
+                onSearch={(term) => {
+                  // Clear existing text filters and add new one
+                  const newFilters = filterState.activeFilters.filter(
+                    (f) => f.type !== 'text'
+                  );
+                  if (term.trim()) {
+                    newFilters.push({
+                      type: 'text' as const,
+                      searchTerm: term,
+                      searchFields: ['title', 'description', 'notes'],
+                    });
+                  }
+                  // Update state by removing all text filters and adding new one
+                  filterState.activeFilters
+                    .filter((f) => f.type === 'text')
+                    .forEach((_, i) => removeFilter(i));
+                  if (term.trim()) {
+                    addFilter({
+                      type: 'text',
+                      searchTerm: term,
+                      searchFields: ['title', 'description', 'notes'],
+                    });
+                  }
+                }}
+              />
+            </div>
+            <button
+              onClick={toggleFilterPanel}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors whitespace-nowrap font-medium"
+            >
+              <Filter className="w-4 h-4" />
+              Advanced Filters
+            </button>
+            {filterState.activeFilters.length > 0 && (
+              <button
+                onClick={clearFilters}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors whitespace-nowrap font-medium"
+              >
+                Clear All
+              </button>
+            )}
+          </div>
+
+          {/* Active Filter Chips */}
+          {filterState.activeFilters.length > 0 && (
+            <div className="space-y-3">
+              {filterState.activeFilters.length > 1 && (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">
+                    Combining with:
+                  </span>
+                  <div className="flex gap-2">
+                    {['AND', 'OR', 'NOT'].map((op) => (
+                      <button
+                        key={op}
+                        onClick={() => setOperator(op as any)}
+                        className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+                          filterState.operator === op
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                        }`}
+                      >
+                        {op}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <FilterChips
+                filters={filterState.activeFilters}
+                onRemove={removeFilter}
+              />
+            </div>
+          )}
         </div>
 
         {/* Columns Container */}
@@ -175,7 +302,7 @@ export function Board({
           className="flex gap-6 overflow-x-auto pb-4 -mx-4 px-4 sm:mx-0 sm:px-0"
           onDragOver={handleDragOver}
         >
-          {columns.map((column) => (
+          {filteredColumns.map((column) => (
             <div
               key={column.id}
               onDragOver={() => handleColumnDragOver(column.id)}
@@ -256,6 +383,16 @@ export function Board({
           </div>
         </div>
       </div>
+
+      {/* Filter Panel Modal */}
+      {filterState.isOpen && (
+        <FilterPanel
+          columns={columns}
+          cards={columns.flatMap((col) => col.cards)}
+          onAddFilter={addFilter}
+          onClose={closeFilterPanel}
+        />
+      )}
 
       {/* Card Modal */}
       {selectedCard && (

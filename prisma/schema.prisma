@@ -21,7 +21,10 @@ model User {
   updatedAt DateTime @updatedAt
 
   // Relations
-  boards Board[]
+  boards        Board[]
+  assignedCards Card[] @relation("assignedCards")
+  savedFilters  SavedFilter[]
+  sharedFilters FilterShare[]
 
   @@index([email])
   @@index([username])
@@ -30,19 +33,22 @@ model User {
 
 // Boards table - each user can have multiple boards
 model Board {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String   @id @default(cuid())
+  name            String
+  defaultFilterId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   // Foreign keys
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Relations
-  columns   Column[]
+  columns         Column[]
+  savedFilters    SavedFilter[]
 
   @@index([userId])
+  @@index([defaultFilterId])
   @@map("boards")
 }
 
@@ -71,17 +77,25 @@ model Card {
   title       String
   description String?
   order       Int      @default(0)
+  priority    String   @default("medium") // "low", "medium", "high"
+  dueDate     DateTime?
+  labels      String[] @default([]) // JSON array of label names
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   // Foreign keys
   columnId    String
+  assigneeId  String?
   column      Column   @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  assignee    User?    @relation("assignedCards", fields: [assigneeId], references: [id], onDelete: SetNull)
 
   // Relations
   notes       Note[]
 
   @@index([columnId])
+  @@index([assigneeId])
+  @@index([priority])
+  @@index([dueDate])
   @@map("cards")
 }
 
@@ -98,6 +112,49 @@ model Note {
 
   @@index([cardId])
   @@map("notes")
+}
+
+// SavedFilter table - store user's saved filter combinations
+model SavedFilter {
+  id          String   @id @default(cuid())
+  name        String   // e.g., "My High Priority Tasks"
+  description String?
+  boardId     String
+  userId      String
+  filterData  String   // JSON string of filter criteria
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Foreign keys
+  board       Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  creator     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Relations
+  sharedWith  FilterShare[]
+
+  @@index([boardId])
+  @@index([userId])
+  @@index([isDefault])
+  @@map("saved_filters")
+}
+
+// FilterShare table - track which users a filter is shared with
+model FilterShare {
+  id         String   @id @default(cuid())
+  filterId   String
+  userId     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Foreign keys
+  filter     SavedFilter @relation(fields: [filterId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([filterId, userId])
+  @@index([filterId])
+  @@index([userId])
+  @@map("filter_shares")
 }
 
 // Configuration table - store app-level settings
