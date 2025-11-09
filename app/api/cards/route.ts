@@ -12,7 +12,7 @@ async function postHandler(
   user: JWTPayload
 ): Promise<NextResponse> {
   try {
-    const { title, description, columnId } = await request.json();
+    const { title, description, columnId, priority, labels } = await request.json();
 
     if (!title || title.trim().length === 0) {
       return NextResponse.json(
@@ -60,6 +60,8 @@ async function postHandler(
         description: description?.trim(),
         columnId,
         order: cardCount,
+        priority: priority || 'NONE',
+        labels: Array.isArray(labels) ? labels : [],
       },
       include: {
         notes: true,
@@ -100,10 +102,22 @@ async function patchHandler(
 
     // Update all cards
     const results = await Promise.all(
-      updates.map(async (update: { id: string; columnId?: string; order: number }) => {
+      updates.map(async (update: {
+        id: string;
+        columnId?: string;
+        order: number;
+        priority?: string;
+        labels?: string[];
+      }) => {
         const data: any = { order: update.order };
         if (update.columnId) {
           data.columnId = update.columnId;
+        }
+        if (update.priority !== undefined) {
+          data.priority = update.priority;
+        }
+        if (update.labels !== undefined) {
+          data.labels = update.labels;
         }
 
         return prisma.card.update({

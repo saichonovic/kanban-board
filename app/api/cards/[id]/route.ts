@@ -14,7 +14,7 @@ async function patchHandler(
 ): Promise<NextResponse> {
   try {
     const { id } = await Promise.resolve(params);
-    const { title, description, columnId, order } = await request.json();
+    const { title, description, columnId, order, priority, labels } = await request.json();
 
     // Get card and verify ownership
     const card = await prisma.card.findUnique({
@@ -47,6 +47,8 @@ async function patchHandler(
         ...(description !== undefined && { description: description?.trim() || null }),
         ...(columnId && { columnId }),
         ...(order !== undefined && { order }),
+        ...(priority !== undefined && { priority }),
+        ...(labels !== undefined && { labels: Array.isArray(labels) ? labels : [] }),
       },
       include: {
         notes: true,

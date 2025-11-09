@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Card as CardType } from "@/lib/types";
-import { Trash2, GripVertical, MessageSquare, Wand2 } from "lucide-react";
+import { Trash2, GripVertical, MessageSquare, Wand2, AlertCircle } from "lucide-react";
 import { truncateText } from "@/lib/utils";
 import { Modal } from "./Modal";
 
@@ -130,6 +130,35 @@ export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnI
             {truncateText(card.description, 80)}
           </p>
         )}
+
+        {/* Priority and Labels Section */}
+        {(card.priority && card.priority !== "NONE") || (card.labels && card.labels.length > 0) ? (
+          <div className="flex items-center flex-wrap gap-1.5 mb-2">
+            {card.priority && card.priority !== "NONE" && (
+              <span className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${
+                card.priority === "HIGH"
+                  ? "bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300"
+                  : card.priority === "MEDIUM"
+                  ? "bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300"
+                  : card.priority === "LOW"
+                  ? "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300"
+                  : ""
+              }`}>
+                {card.priority === "HIGH" && <AlertCircle size={12} />}
+                {card.priority}
+              </span>
+            )}
+            {card.labels && card.labels.map((label) => (
+              <span
+                key={label}
+                className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
+                           bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+        ) : null}
 
         {card.notes.length > 0 && (
           <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">

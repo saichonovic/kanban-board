@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { Column as ColumnType, Card as CardType } from "@/lib/types";
+import { useState, useCallback, useMemo } from "react";
+import { Column as ColumnType, Card as CardType, Priority } from "@/lib/types";
 import { Column } from "./Column";
 import { CardModal } from "./CardModal";
 import { ThemeToggle } from "./ThemeToggle";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 
 interface BoardProps {
   columns: ColumnType[];
@@ -43,6 +43,54 @@ export function Board({
   const [dragOverColumnId, setDragOverColumnId] = useState<string | null>(null);
   const [dragOverCardId, setDragOverCardId] = useState<string | null>(null);
   const [dropPosition, setDropPosition] = useState<"before" | "after">("after");
+  const [filterPriorities, setFilterPriorities] = useState<Priority[]>([]);
+  const [filterLabels, setFilterLabels] = useState<string[]>([]);
+
+  // Get all unique labels from all cards
+  const allLabels = useMemo(() => {
+    const labelSet = new Set<string>();
+    columns.forEach((col) => {
+      col.cards.forEach((card) => {
+        if (card.labels) {
+          card.labels.forEach((label) => labelSet.add(label));
+        }
+      });
+    });
+    return Array.from(labelSet).sort();
+  }, [columns]);
+
+  // Filter columns and cards based on active filters
+  const filteredColumns = useMemo(() => {
+    if (filterPriorities.length === 0 && filterLabels.length === 0) {
+      return columns;
+    }
+
+    return columns.map((column) => ({
+      ...column,
+      cards: column.cards.filter((card) => {
+        // Check priority filter
+        if (filterPriorities.length > 0) {
+          const cardPriority = card.priority || "NONE";
+          if (!filterPriorities.includes(cardPriority)) {
+            return false;
+          }
+        }
+
+        // Check labels filter (card must have all selected labels)
+        if (filterLabels.length > 0) {
+          const cardLabels = card.labels || [];
+          const hasAllLabels = filterLabels.every((label) =>
+            cardLabels.includes(label)
+          );
+          if (!hasAllLabels) {
+            return false;
+          }
+        }
+
+        return true;
+      }),
+    }));
+  }, [columns, filterPriorities, filterLabels]);
 
   const handleAddColumn = () => {
     if (newColumnTitle.trim()) {
@@ -158,7 +206,7 @@ export function Board({
     <div className="min-h-screen p-4 sm:p-6">
       <div className="max-w-full">
         {/* Header */}
-        <div className="mb-8 flex items-start justify-between">
+        <div className="mb-6 flex items-start justify-between">
           <div>
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">
               Project Board
@@ -170,12 +218,96 @@ export function Board({
           <ThemeToggle />
         </div>
 
+        {/* Filters Section */}
+        <div className="mb-6 p-4 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+          <div className="flex flex-col gap-4">
+            <div>
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                Filter by Priority
+              </h3>
+              <div className="flex gap-2 flex-wrap">
+                {(["HIGH", "MEDIUM", "LOW", "NONE"] as Priority[]).map((priority) => (
+                  <button
+                    key={priority}
+                    onClick={() => {
+                      setFilterPriorities((prev) =>
+                        prev.includes(priority)
+                          ? prev.filter((p) => p !== priority)
+                          : [...prev, priority]
+                      );
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-smooth ${
+                      filterPriorities.includes(priority)
+                        ? priority === "HIGH"
+                          ? "bg-red-500 dark:bg-red-600 text-white"
+                          : priority === "MEDIUM"
+                          ? "bg-yellow-500 dark:bg-yellow-600 text-white"
+                          : priority === "LOW"
+                          ? "bg-blue-500 dark:bg-blue-600 text-white"
+                          : "bg-gray-500 dark:bg-gray-600 text-white"
+                        : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                    }`}
+                  >
+                    {priority}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {allLabels.length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                  Filter by Labels
+                </h3>
+                <div className="flex gap-2 flex-wrap">
+                  {allLabels.map((label) => (
+                    <button
+                      key={label}
+                      onClick={() => {
+                        setFilterLabels((prev) =>
+                          prev.includes(label)
+                            ? prev.filter((l) => l !== label)
+                            : [...prev, label]
+                        );
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-smooth ${
+                        filterLabels.includes(label)
+                          ? "bg-primary-500 dark:bg-primary-600 text-white"
+                          : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Clear Filters Button */}
+            {(filterPriorities.length > 0 || filterLabels.length > 0) && (
+              <button
+                onClick={() => {
+                  setFilterPriorities([]);
+                  setFilterLabels([]);
+                }}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium
+                           bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300
+                           border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600
+                           transition-smooth w-fit"
+              >
+                <X size={14} />
+                Clear Filters
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* Columns Container */}
         <div
           className="flex gap-6 overflow-x-auto pb-4 -mx-4 px-4 sm:mx-0 sm:px-0"
           onDragOver={handleDragOver}
         >
-          {columns.map((column) => (
+          {filteredColumns.map((column) => (
             <div
               key={column.id}
               onDragOver={() => handleColumnDragOver(column.id)}

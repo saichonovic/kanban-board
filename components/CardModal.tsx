@@ -5,6 +5,8 @@ import { Card as CardType } from "@/lib/types";
 import { Modal } from "./Modal";
 import { NotesList } from "./NotesList";
 import { formatDate } from "@/lib/utils";
+import { PriorityDropdown } from "./PriorityDropdown";
+import { LabelsMultiSelect } from "./LabelsMultiSelect";
 
 interface CardModalProps {
   isOpen: boolean;
@@ -108,6 +110,28 @@ export function CardModal({
                        focus:outline-none focus:ring-2 focus:ring-primary-500
                        resize-none transition-smooth"
             rows={3}
+          />
+        </div>
+
+        {/* Priority */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Priority
+          </label>
+          <PriorityDropdown
+            value={card.priority || "NONE"}
+            onChange={(priority) => onUpdateCard({ priority })}
+          />
+        </div>
+
+        {/* Labels */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Labels
+          </label>
+          <LabelsMultiSelect
+            value={card.labels || []}
+            onChange={(labels) => onUpdateCard({ labels })}
           />
         </div>
 

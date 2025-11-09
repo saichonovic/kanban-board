@@ -65,12 +65,22 @@ model Column {
   @@map("columns")
 }
 
+// Priority enum for cards
+enum Priority {
+  NONE
+  LOW
+  MEDIUM
+  HIGH
+}
+
 // Cards table - individual tasks/items on the board
 model Card {
   id          String   @id @default(cuid())
   title       String
   description String?
   order       Int      @default(0)
+  priority    Priority @default(NONE)
+  labels      String[] @default([])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
