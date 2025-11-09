@@ -21,7 +21,9 @@ model User {
   updatedAt DateTime @updatedAt
 
   // Relations
-  boards Board[]
+  boards                    Board[]
+  notificationPreferences   NotificationPreference?
+  notifications             Notification[]
 
   @@index([email])
   @@index([username])
@@ -70,6 +72,7 @@ model Card {
   id          String   @id @default(cuid())
   title       String
   description String?
+  dueDate     DateTime?
   order       Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -79,9 +82,12 @@ model Card {
   column      Column   @relation(fields: [columnId], references: [id], onDelete: Cascade)
 
   // Relations
-  notes       Note[]
+  notes         Note[]
+  reminders     Reminder[]
+  notifications Notification[]
 
   @@index([columnId])
+  @@index([dueDate])
   @@map("cards")
 }
 
@@ -111,4 +117,63 @@ model Configuration {
 
   @@index([key])
   @@map("configurations")
+}
+
+// Reminder model - tracks scheduled reminders for due dates
+model Reminder {
+  id        String   @id @default(cuid())
+  type      String   // "1h_before", "1d_before", etc.
+  sent      Boolean  @default(false)
+  sentAt    DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Foreign keys
+  cardId    String
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([cardId, type])
+  @@index([cardId])
+  @@index([sent])
+  @@index([createdAt])
+  @@map("reminders")
+}
+
+// NotificationPreference model - stores user's notification settings
+model NotificationPreference {
+  id        String   @id @default(cuid())
+  emailNotifications    Boolean @default(true)
+  inAppNotifications    Boolean @default(true)
+  reminderTimings       String  @default("1h,1d") // comma-separated list
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Foreign keys
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+// Notification model - stores in-app notifications for users
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  type      String   // "due_date_reminder", "task_assigned", etc.
+  read      Boolean  @default(false)
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Foreign keys
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId    String?
+  card      Card?    @relation(fields: [cardId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
+  @@map("notifications")
 }

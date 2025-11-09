@@ -14,7 +14,7 @@ async function patchHandler(
 ): Promise<NextResponse> {
   try {
     const { id } = await Promise.resolve(params);
-    const { title, description, columnId, order } = await request.json();
+    const { title, description, columnId, order, dueDate } = await request.json();
 
     // Get card and verify ownership
     const card = await prisma.card.findUnique({
@@ -47,11 +47,38 @@ async function patchHandler(
         ...(description !== undefined && { description: description?.trim() || null }),
         ...(columnId && { columnId }),
         ...(order !== undefined && { order }),
+        ...(dueDate !== undefined && { dueDate: dueDate ? new Date(dueDate) : null }),
       },
       include: {
         notes: true,
+        reminders: true,
       },
     });
+
+    // Update reminders if dueDate changed
+    if (dueDate !== undefined) {
+      if (dueDate) {
+        // Create new reminders if they don't exist
+        await prisma.reminder.createMany({
+          data: [
+            {
+              cardId: id,
+              type: "1h_before",
+            },
+            {
+              cardId: id,
+              type: "1d_before",
+            },
+          ],
+          skipDuplicates: true,
+        });
+      } else {
+        // Delete all reminders if dueDate is cleared
+        await prisma.reminder.deleteMany({
+          where: { cardId: id },
+        });
+      }
+    }
 
     return NextResponse.json(
       { message: "Card updated successfully", card: updatedCard },

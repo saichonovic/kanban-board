@@ -12,7 +12,7 @@ async function postHandler(
   user: JWTPayload
 ): Promise<NextResponse> {
   try {
-    const { title, description, columnId } = await request.json();
+    const { title, description, columnId, dueDate } = await request.json();
 
     if (!title || title.trim().length === 0) {
       return NextResponse.json(
@@ -60,11 +60,31 @@ async function postHandler(
         description: description?.trim(),
         columnId,
         order: cardCount,
+        dueDate: dueDate ? new Date(dueDate) : null,
       },
       include: {
         notes: true,
+        reminders: true,
       },
     });
+
+    // Create default reminders if dueDate is set
+    if (dueDate) {
+      const dueDateObj = new Date(dueDate);
+      await prisma.reminder.createMany({
+        data: [
+          {
+            cardId: card.id,
+            type: "1h_before",
+          },
+          {
+            cardId: card.id,
+            type: "1d_before",
+          },
+        ],
+        skipDuplicates: true,
+      });
+    }
 
     return NextResponse.json(
       { message: "Card created successfully", card },

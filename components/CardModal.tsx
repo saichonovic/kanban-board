@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Card as CardType } from "@/lib/types";
 import { Modal } from "./Modal";
 import { NotesList } from "./NotesList";
+import { DatePicker } from "./DatePicker";
 import { formatDate } from "@/lib/utils";
 
 interface CardModalProps {
@@ -30,6 +31,9 @@ export function CardModal({
   const [editedDescription, setEditedDescription] = useState(
     card?.description || ""
   );
+  const [editedDueDate, setEditedDueDate] = useState<string | null>(
+    card?.dueDate || null
+  );
 
   if (!card) return null;
 
@@ -42,6 +46,11 @@ export function CardModal({
 
   const handleSaveDescription = () => {
     onUpdateCard({ description: editedDescription });
+  };
+
+  const handleSaveDueDate = (dueDate: string | null) => {
+    setEditedDueDate(dueDate);
+    onUpdateCard({ dueDate });
   };
 
   return (
@@ -108,6 +117,18 @@ export function CardModal({
                        focus:outline-none focus:ring-2 focus:ring-primary-500
                        resize-none transition-smooth"
             rows={3}
+          />
+        </div>
+
+        {/* Due Date */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Due Date
+          </label>
+          <DatePicker
+            value={editedDueDate}
+            onChange={handleSaveDueDate}
+            placeholder="Set due date and time"
           />
         </div>
 

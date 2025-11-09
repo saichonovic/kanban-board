@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Card as CardType } from "@/lib/types";
-import { Trash2, GripVertical, MessageSquare, Wand2 } from "lucide-react";
+import { Trash2, GripVertical, MessageSquare, Wand2, Clock } from "lucide-react";
 import { truncateText } from "@/lib/utils";
 import { Modal } from "./Modal";
+import clsx from "clsx";
 
 interface CardProps {
   card: CardType;
@@ -78,6 +79,55 @@ export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnI
     }
   };
 
+  const getDueStatus = () => {
+    if (!card.dueDate) return null;
+    const now = new Date();
+    const dueDate = new Date(card.dueDate);
+    const diffTime = dueDate.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0) return "overdue";
+    if (diffDays === 0) return "today";
+    if (diffDays === 1) return "tomorrow";
+    if (diffDays <= 7) return "upcoming";
+    return "future";
+  };
+
+  const getStatusColor = (status: string | null) => {
+    switch (status) {
+      case "overdue":
+        return "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200";
+      case "today":
+        return "bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200";
+      case "tomorrow":
+        return "bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200";
+      case "upcoming":
+        return "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200";
+      default:
+        return "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200";
+    }
+  };
+
+  const getStatusText = (status: string | null) => {
+    if (!card.dueDate) return null;
+    const dueDate = new Date(card.dueDate);
+    const dateStr = dueDate.toLocaleDateString([], { month: "short", day: "numeric" });
+
+    switch (status) {
+      case "overdue":
+        return `Overdue - ${dateStr}`;
+      case "today":
+        return "Due today";
+      case "tomorrow":
+        return "Due tomorrow";
+      case "upcoming":
+      case "future":
+        return dateStr;
+      default:
+        return dateStr;
+    }
+  };
+
   return (
     <>
       {isDragOverBefore && (
@@ -129,6 +179,16 @@ export function Card({ card, onDelete, onClick, isDragging, onDragStart, columnI
           <p className="text-xs text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">
             {truncateText(card.description, 80)}
           </p>
+        )}
+
+        {card.dueDate && (
+          <div className={clsx(
+            "flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full mb-3 w-fit",
+            getStatusColor(getDueStatus())
+          )}>
+            <Clock size={12} />
+            <span>{getStatusText(getDueStatus())}</span>
+          </div>
         )}
 
         {card.notes.length > 0 && (
